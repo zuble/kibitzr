@@ -2,7 +2,7 @@ try:
     import sh  # noqa
 except ImportError:
     # Windows alternative:
-    import pbs as sh  # noqa
+    import pbs3 as sh  # noqa
 
 try:
     from smtplib import SMTPNotSupportedError  # noqa

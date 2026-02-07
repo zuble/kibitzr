@@ -70,3 +70,6 @@ ui/node_modules/
 firefox_profile
 CHANGELOG.rst
 stash.db
+# pixi environments
+.pixi/*
+!.pixi/config.toml

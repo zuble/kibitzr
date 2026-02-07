@@ -1,10 +1,9 @@
-import sys
 import contextlib
-import logging
 import functools
+import logging
+import sys
 
 import six
-
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +19,7 @@ class SoupOps:
             if element:
                 return True, six.text_type(element)
             else:
-                logger.warning('Tag not found: %r', self.selector)
+                logger.warning("Tag not found: %r", self.selector)
                 return False, html
 
     def css_selector(self, html):
@@ -28,24 +27,19 @@ class SoupOps:
             try:
                 elements = doc.select(self.selector)
                 if self.select_all:
-                    result = u"".join(six.text_type(x)
-                                      for x in elements)
+                    result = "".join(six.text_type(x) for x in elements)
                 else:
                     result = six.text_type(elements[0])
                 return True, result
             except IndexError:
-                logger.warning('CSS selector not found: %r', self.selector)
+                logger.warning("CSS selector not found: %r", self.selector)
                 return False, html
 
     @staticmethod
     def extract_text(html):
         with soup(html) as doc:
             strings = doc.stripped_strings
-            return True, u'\n'.join([
-                line
-                for line in strings
-                if line
-            ])
+            return True, "\n".join([line for line in strings if line])
 
     @classmethod
     def factory(cls, key, value, conf):
@@ -53,21 +47,30 @@ class SoupOps:
             instance = cls(selector=value, select_all=select_all)
             method = handler.__get__(instance, cls)
             return method(content)
-        action, _, all_flag = key.partition('-')
-        select_all = (all_flag == 'all')
+
+        action, _, all_flag = key.partition("-")
+        select_all = all_flag == "all"
         handler = cls.SHORTCUTS[action]
         return transform
 
     SHORTCUTS = {
-        'tag': tag_selector,
-        'css': css_selector,
-        'text': extract_text,
+        "tag": tag_selector,
+        "css": css_selector,
+        "text": extract_text,
     }
 
 
 @contextlib.contextmanager
 def soup(html):
-    from bs4 import BeautifulSoup  # pylint: disable=import-outside-toplevel
+    import warnings
+
+    from bs4 import (  # pylint: disable=import-outside-toplevel
+        BeautifulSoup,
+        MarkupResemblesLocatorWarning,
+    )
+
+    ## MarkupResemblesLocatorWarning: The input passed in on this line looks more like a URL than HTML or XML.
+    warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)
     with deep_recursion():
         yield BeautifulSoup(html, "html.parser")
 
@@ -90,8 +93,5 @@ def register():
     """
     Return dictionary of transform factories
     """
-    registry = {
-        key: bake_html(key)
-        for key in ('css', 'css-all', 'tag', 'text')
-    }
+    registry = {key: bake_html(key) for key in ("css", "css-all", "tag", "text")}
     return registry

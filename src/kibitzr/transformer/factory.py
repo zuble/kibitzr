@@ -1,25 +1,25 @@
 """
 Built-in transforms
 """
-import os
-import pkgutil
+
 import importlib
 import logging
+import os
+import pkgutil
 
 import six
-
 
 logger = logging.getLogger(__name__)
 
 
 def load_transforms():
     path = os.path.dirname(os.path.abspath(__file__))
-    before, sep, _ = __name__.rpartition('.')
+    before, sep, _ = __name__.rpartition(".")
     prefix = before + sep
     registry = {}
     for _, modname, _ in pkgutil.walk_packages([path], prefix):
         submodule = importlib.import_module(modname, __name__)
-        if hasattr(submodule, 'register'):
+        if hasattr(submodule, "register"):
             registry.update(submodule.register())
     return registry
 
@@ -38,13 +38,10 @@ class TransformPipeline:
         defined in conf['transform'].
         """
         self.conf = conf
-        rules = self.conf.get('transform', [])
+        rules = self.conf.get("transform", [])
         if isinstance(rules, six.string_types):
             rules = [rules]
-        self.transforms = [
-            self.create_transform(rule)
-            for rule in rules
-        ]
+        self.transforms = [self.create_transform(rule) for rule in rules]
 
     def run_pipeline(self, ok, content):
         for transform in self.transforms:
@@ -57,6 +54,7 @@ class TransformPipeline:
         if content:
             content = content.strip()
         return ok, content
+
     __call__ = run_pipeline
 
     def create_transform(self, rule):
@@ -80,13 +78,12 @@ class TransformPipeline:
         Ignore policy replaces content with None,
         Notify policy passes content through.
         """
-        error_policy = self.conf.get('error', 'notify')
-        if error_policy == 'ignore':
+        error_policy = self.conf.get("error", "notify")
+        if error_policy == "ignore":
             if content:
-                logger.error("Ignoring error in %s",
-                             repr(content)[:60])
+                logger.error("Ignoring error in %s", repr(content)[:60])
             return None
-        if error_policy == 'notify':
+        if error_policy == "notify":
             logger.debug("Notifying on error")
             return content
         logger.warning("Unknown error policy: %r", error_policy)
