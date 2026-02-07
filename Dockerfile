@@ -14,18 +14,28 @@ RUN apt -qqy update                     \
        python3-yaml                     \
        python3-pip                      \
        curl                             \
+       # pipx                             \
     && curl -L https://github.com/mozilla/geckodriver/releases/download/v0.36.0/geckodriver-v0.36.0-linux64.tar.gz | tar zxf -  \
     && mv geckodriver /usr/local/bin/   \
     && apt-get clean                    \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-COPY . /kibitzr/
 
-RUN cd /kibitzr                         \
-    && pip3 install --break-system-packages -e '.[locked]'
+# RUN curl -fsSL https://pixi.sh/install.sh | sh
+# RUN which pixi
+
+# RUN pipx ensurepath
+
+COPY . /kibitzr/
+RUN ls /kibitzr
+RUN cd /kibitzr
+
+RUN pip3 install --break-system-packages -e '.[locked]'
+# RUN /root/.pixi/bin install
+# RUN pipx install
 
 WORKDIR /root/
 
-ENV PYTHONUNBUFFERED=true
+# ENV PYTHONUNBUFFERED=true
 
-ENTRYPOINT ["kibitzr"]
+# ENTRYPOINT ["pixi run --manifest-path '/kibitzr/pyproject.toml' kibitzr"]

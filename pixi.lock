@@ -307,7 +307,7 @@ packages:
 - pypi: ./
   name: kibitzr
   version: 0.1.0
-  sha256: 131479978d88c7cbc54c17a4c4a0161c9d85c3276968dd52e845a9491894954d
+  sha256: 3be9de2ab9af2aa967f4992e0241435bf7ca1a9b8ba33387569d0879af55ee94
   requires_dist:
   - click>=8.3.1,<9
   - jinja2>=3.1.6,<4
